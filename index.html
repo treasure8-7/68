@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBiDAN アキネーター</title>
+  <style>
+    :root {
+      --bg: #070910;
+      --panel: #0e1322;
+      --panel-2: #141b30;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 112px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(20, 27, 48, 0.94), rgba(14, 19, 34, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #fda4af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101e;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    .card {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+    }
+
+    .badge.purple {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #e9d5ff;
+    }
+
+    .badge.amber {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.36);
+      color: #fde68a;
+    }
+
+    .badge.green {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.36);
+      color: #86efac;
+    }
+
+    .question-text {
+      font-size: clamp(1.08rem, 2.5vw, 1.35rem);
+      font-weight: 700;
+      margin: 4px 0 14px;
+    }
+
+    .ans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #04130b;
+      border-color: transparent;
+    }
+
+    .btn.accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101e;
+      border-color: transparent;
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .btn.surrender {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(239, 68, 68, 0.22));
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+    }
+
+    .btn.surrender.urgent {
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 8px 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-log {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .filter-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+
+    .group-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .group-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #e0f2fe;
+    }
+
+    .tag-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag-tab {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tag-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .q-group-title {
+      margin: 14px 0 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+    }
+
+    .q-item {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .q-item:hover { border-color: var(--accent); }
+    .q-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .q-item-cat { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+    .q-item-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .q-item-txt { font-size: 0.87rem; flex: 1; }
+
+    .ans-pill {
+      white-space: nowrap;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .ans-pill.yes {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .ans-pill.no {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .ans-pill.amb {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .custom-box {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(14, 19, 34, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    .verdict {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 4px solid var(--accent);
+      font-size: 0.9rem;
+    }
+
+    .verdict-label { font-weight: 800; color: #7dd3fc; }
+    .verdict-note { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .history {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow: auto;
+    }
+
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+    }
+
+    .tag-ans {
+      white-space: nowrap;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    .cand-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cand {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .cand-name { font-weight: 700; font-size: 0.92rem; }
+    .cand-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .sticky-guess-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(7, 9, 16, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .sticky-guess-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-search {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-list {
+      padding: 10px 16px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .pick-row.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 90;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .custom-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>EBiDAN アキネーター</h1>
+        <p class="subtitle">全10グループ（龍宮城除外）・グループ均衡情報利得・自動候補絞り込み対応</p>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="モード切替">
+        <button id="tab-ai" class="mode-btn active" type="button">AI推測モード</button>
+        <button id="tab-reverse" class="mode-btn" type="button">逆アキネーター</button>
+      </div>
+    </header>
+
+    <section class="stats-bar" aria-label="戦績と候補状況">
+      <div class="stat">
+        <div class="stat-label">残り候補</div>
+        <div id="stat-remain" class="stat-val">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">質問数</div>
+        <div id="stat-qcount" class="stat-val">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">通算プレイ / 正解</div>
+        <div id="stat-record" class="stat-val">0 / 0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">ショートカット</div>
+        <div class="stat-val">1-5 / R</div>
+      </div>
+    </section>
+
+    <main id="main-view"></main>
+  </div>
+
+  <div id="reverse-sticky-bar" class="sticky-guess-bar" style="display:none;">
+    <div class="sticky-guess-inner">
+      <div id="reverse-sticky-status" style="font-size:0.84rem; color:var(--muted);">
+        逆アキネーター：AIが考えているメンバーを当てよう
+      </div>
+      <button id="btn-open-guess" class="btn primary" type="button">今すぐ推測する</button>
+    </div>
+  </div>
+
+  <!-- Searchable Modal (Reverse Guess & AI Surrender) -->
+  <div id="guess-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modal-title">メンバーを推測する</strong>
+        <button id="btn-close-modal" class="btn" type="button">閉じる</button>
+      </div>
+      <div class="modal-search">
+        <input
+          id="modal-search-input"
+          class="input"
+          type="text"
+          placeholder="名前・グループ・メンカラ・歴で検索..."
+          autocomplete="off"
+          style="flex:1 1 240px;"
+        />
+        <button id="btn-clear-search" class="btn" type="button">クリア</button>
+        <button id="btn-toggle-modal-pool" class="btn" type="button" style="display:none;">全員表示</button>
+      </div>
+      <div id="modal-list" class="modal-list"></div>
+      <div class="modal-foot">
+        <span id="modal-picked-label" style="font-size:0.86rem; color:var(--muted);">メンバーを選択してください</span>
+        <button id="btn-confirm-guess" class="btn primary" type="button" disabled>このメンバーで推測する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Safe localStorage wrapper with in-memory fallback for restricted contexts.
+      const memoryStorage = new Map();
+      const storage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (_) {
+            return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (_) {
+            memoryStorage.set(key, val);
+          }
+        }
+      };
+
+      // Group metadata (10 groups, excluding 龍宮城).
+      const GROUP_META = {
+        '超特急': { careerTier: '10年以上', hasMemberColor: true, groupColor: 'カラフル', size: 9, aliases: ['ちょうとっきゅう', 'bt', 'bullet train'] },
+        'M!LK': { careerTier: '10年以上', hasMemberColor: true, groupColor: 'カラフル', size: 5, aliases: ['みるく', 'milk'] },
+        'SUPER★DRAGON': { careerTier: '10年以上', hasMemberColor: false, groupColor: '青・黒', size: 9, aliases: ['すぱどら', 'スパドラ', 'sd', 'super dragon'] },
+        'Sakurashimeji': { careerTier: '10年以上', hasMemberColor: false, groupColor: '緑', size: 2, aliases: ['さくらしめじ', 'しめじ', 'sakurashimeji'] },
+        "ONE N' ONLY": { careerTier: '5年以上10年未満', hasMemberColor: false, groupColor: 'モノトーン', size: 5, aliases: ['わんえん', 'ono', 'one n only', 'ワンエン'] },
+        '原因は自分にある。': { careerTier: '5年以上10年未満', hasMemberColor: true, groupColor: 'モノトーン', size: 7, aliases: ['げんじぶ', 'gnjb', '原因は自分にある'] },
+        'BUDDiiS': { careerTier: '5年以上10年未満', hasMemberColor: false, groupColor: '黄', size: 8, aliases: ['ばでぃーず', 'バディーズ', 'buddiis'] },
+        'ICEx': { careerTier: '4年以下', hasMemberColor: true, groupColor: '水色', size: 8, aliases: ['あいせくす', 'icex', 'アイセクス'] },
+        'Lienel': { careerTier: '4年以下', hasMemberColor: true, groupColor: '紫', size: 6, aliases: ['りえねる', 'lienel', 'リエネル'] },
+        'iiONDO': { careerTier: '4年以下', hasMemberColor: true, groupColor: 'オレンジ', size: 8, aliases: ['いいおんど', 'iiondo', 'イイオンド'] }
+      };
+
+      const GROUP_NAMES = Object.keys(GROUP_META);
+
+      // Build normalized 67-member roster across all 10 groups.
+      function buildRoster() {
+        const raw = [
+          // 超特急 (9)
+          { name: 'カイ', group: '超特急', color: '青', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['2号車', 'かい'] },
+          { name: 'リョウガ', group: '超特急', color: '紫', isLeader: true, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: true, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['3号車', 'りょうが'] },
+          { name: 'タクヤ', group: '超特急', color: '緑', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasMultiWorks2026: true, hasUpcomingMovie: true, aliases: ['4号車', 'たくや'] },
+          { name: 'ユーキ', group: '超特急', color: '赤', isLeader: false, isCenter: true, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['5号車', 'ゆーき'] },
+          { name: 'タカシ', group: '超特急', color: '白', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['7号車', 'たかし'] },
+          { name: 'シューヤ', group: '超特急', color: 'チャコール', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['11号車', 'しゅーや'] },
+          { name: 'マサヒロ', group: '超特急', color: 'ブラウン', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['12号車', 'まさひろ'] },
+          { name: 'アロハ', group: '超特急', color: 'ターコイズ', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['13号車', 'あろは'] },
+          { name: 'ハル', group: '超特急', color: 'イエロードロップ', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, hasUpcomingMovie: true, aliases: ['14号車', 'はる'] },
+
+          // M!LK (5)
+          { name: '佐野勇斗', group: 'M!LK', color: 'ピンク', isLeader: false, isCenter: true, isMainVocal: false, isMainDancer: false, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, hasMultiWorks2026: true, hasUpcomingMovie: true, aliases: ['さのはやと'] },
+          { name: '塩﨑太智', group: 'M!LK', color: '青', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['しおざきたいち'] },
+          { name: '曽野舜太', group: 'M!LK', color: '黄', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: false, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, hasBLDrama: true, aliases: ['そのしゅんた'] },
+          { name: '山中柔太朗', group: 'M!LK', color: '白', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: false, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, hasMultiWorks2026: true, hasUpcomingMovie: true, aliases: ['やまなかじゅうたろう'] },
+          { name: '吉田仁人', group: 'M!LK', color: '緑', isLeader: true, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['よしだじんと'] },
+
+          // SUPER★DRAGON (9)
+          { name: '志村玲於', group: 'SUPER★DRAGON', color: '', isLeader: true, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['れお'] },
+          { name: '古川毅', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: true, isMainVocal: true, isMainDancer: false, isRapper: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['つよし'] },
+          { name: 'ジャン海渡', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: false, isRapper: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['じゃん'] },
+          { name: '飯島颯', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['はやて'] },
+          { name: '伊藤壮吾', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['そうご'] },
+          { name: '田中洸希', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['こうき'] },
+          { name: '池田彪馬', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['ひょうま'] },
+          { name: '松村和哉', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: false, isRapper: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['ともや'] },
+          { name: '柴崎楽', group: 'SUPER★DRAGON', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['がく'] },
+
+          // Sakurashimeji (2)
+          { name: '田中雅功', group: 'Sakurashimeji', color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isGuitar: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['がく', 'ギター'] },
+          { name: '高田彪我', group: 'Sakurashimeji', color: '', isLeader: true, isCenter: false, isMainVocal: true, isMainDancer: false, isGuitar: true, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['ひょうが', 'ギター'] },
+
+          // ONE N' ONLY (5)
+          { name: 'TETTA', group: "ONE N' ONLY", color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['てった', '関哲汰'] },
+          { name: 'REI', group: "ONE N' ONLY", color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isRapper: true, isMC: true, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['れい', '沢村玲'] },
+          { name: 'EIKU', group: "ONE N' ONLY", color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, hasUpcomingMovie: true, aliases: ['えいく', '山下永玖'] },
+          { name: 'HAYATO', group: "ONE N' ONLY", color: '', isLeader: true, isCenter: true, isMainVocal: false, isMainDancer: true, isRapper: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['はやと', '高尾颯斗'] },
+          { name: 'KENSHIN', group: "ONE N' ONLY", color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, aliases: ['けんしん', '上村謙信'] },
+
+          // 原因は自分にある。 (7)
+          { name: '大倉空人', group: '原因は自分にある。', color: '青', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['おおくらたかと'] },
+          { name: '小泉光咲', group: '原因は自分にある。', color: '紫', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['こいずみこうさく'] },
+          { name: '桜木雅哉', group: '原因は自分にある。', color: '黄', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['さくらぎまさや'] },
+          { name: '長野凌大', group: '原因は自分にある。', color: '緑', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['ながのりょうた'] },
+          { name: '武藤潤', group: '原因は自分にある。', color: '赤', isLeader: false, isCenter: true, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, aliases: ['むとうじゅん'] },
+          { name: '杢代和人', group: '原因は自分にある。', color: '白', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasMultiWorks2026: true, hasUpcomingMovie: true, aliases: ['もくだいかずと'] },
+          { name: '吉澤要人', group: '原因は自分にある。', color: 'ピンク', isLeader: true, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasLeadRole: true, aliases: ['よしざわかなめ'] },
+
+          // BUDDiiS (8)
+          { name: 'FUMINORI', group: 'BUDDiiS', color: '', isLeader: true, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['ふみのり', '小川史記'] },
+          { name: 'KEVIN', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, aliases: ['けびん'] },
+          { name: 'MORRIE', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, aliases: ['もりー', '森英寿'] },
+          { name: 'SEIYA', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, isCostumeRole: true, aliases: ['せいや', '岡本聖哉'] },
+          { name: 'SHOW', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['しょう', '西田祥'] },
+          { name: 'TAKUYA', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['たくや', '大槻拓也'] },
+          { name: 'FUMIYA', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['ふみや', '高尾楓弥'] },
+          { name: 'SHOOT', group: 'BUDDiiS', color: '', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, hasMultiWorks2026: true, hasUpcomingMovie: true, aliases: ['しゅーと', '森愁斗'] },
+
+          // ICEx (8)
+          { name: '志賀李玖', group: 'ICEx', color: '青', isLeader: false, isCenter: true, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['しがりく'] },
+          { name: '中村旺太郎', group: 'ICEx', color: '黄', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['なかむらおうたろう'] },
+          { name: '阿久根温世', group: 'ICEx', color: '赤', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasBLDrama: true, hasLeadRole: true, aliases: ['あくねはるせ'] },
+          { name: '千田波空斗', group: 'ICEx', color: '緑', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['ちだはくと'] },
+          { name: '筒井俊旭', group: 'ICEx', color: 'オレンジ', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['つついとしあき'] },
+          { name: '山本龍人', group: 'ICEx', color: 'ピンク', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, hasDrama2027Jan: true, dramaLead: true, dramaTitle: 'ノイジールームメイト', hasLeadRole: true, aliases: ['やまもとりゅうと', '黒江旺介', 'ノイジールームメイト'] },
+          { name: '竹野世梛', group: 'ICEx', color: '紫', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['たけのせな'] },
+          { name: '八神遼介', group: 'ICEx', color: '白', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['やがみりょうすけ'] },
+
+          // Lienel (6)
+          { name: '芳賀柊斗', group: 'Lienel', color: '赤', isLeader: true, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: true, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['はがしゅうと'] },
+          { name: '近藤駿太', group: 'Lienel', color: '青', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: true, isYoungest: false, hasScreenWork: true, aliases: ['こんどうしゅんた'] },
+          { name: '高岡ミロ', group: 'Lienel', color: '緑', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: true, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['たおかみろ'] },
+          { name: '森田璃空', group: 'Lienel', color: 'ピンク', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['もりたりく'] },
+          { name: '武田創世', group: 'Lienel', color: 'オレンジ', isLeader: false, isCenter: false, isMainVocal: true, isMainDancer: false, isMC: false, isOldest: false, isYoungest: false, hasScreenWork: true, aliases: ['たけだそうせ'] },
+          { name: '高桑真之', group: 'Lienel', color: '黄色', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, hasScreenWork: true, aliases: ['たかくわまさゆき'] },
+
+          // iiONDO (8)
+          { name: '三村航輝', group: 'iiONDO', color: '青', isLeader: true, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: true, isYoungest: false, aliases: ['みむらこうき', 'リーダー'] },
+          { name: '畑駿平', group: 'iiONDO', color: '緑', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, aliases: ['はたしゅんぺい'] },
+          { name: '守本勝倶', group: 'iiONDO', color: '紫', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, aliases: ['もりもとまさとも'] },
+          { name: '高橋夢人', group: 'iiONDO', color: 'ピンク', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: false, aliases: ['たかはしゆめと'] },
+          { name: '宮本琉成', group: 'iiONDO', color: '黄', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, aliases: ['みやもとりゅうせい'] },
+          { name: '大野遥斗', group: 'iiONDO', color: '水色', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, aliases: ['おおのはると'] },
+          { name: '堀蒼寿', group: 'iiONDO', color: '白', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, aliases: ['ほりそうじゅ'] },
+          { name: '三戸琳仁', group: 'iiONDO', color: '赤', isLeader: false, isCenter: false, isMainVocal: false, isMainDancer: true, isMC: false, isOldest: false, isYoungest: true, aliases: ['みとりんと', '最年少'] }
+        ];
+
+        return raw.map((m, idx) => {
+          const gMeta = GROUP_META[m.group];
+          return {
+            id: idx + 1,
+            name: m.name,
+            group: m.group,
+            careerTier: gMeta.careerTier,
+            hasMemberColor: gMeta.hasMemberColor,
+            groupColor: gMeta.groupColor,
+            groupSize: gMeta.size,
+            color: gMeta.hasMemberColor ? m.color : '',
+            isLeader: Boolean(m.isLeader),
+            isCenter: Boolean(m.isCenter),
+            isMainVocal: Boolean(m.isMainVocal),
+            isMainDancer: Boolean(m.isMainDancer),
+            isRapper: Boolean(m.isRapper),
+            isGuitar: Boolean(m.isGuitar),
+            isMC: Boolean(m.isMC),
+            isCostumeRole: Boolean(m.isCostumeRole),
+            isOldest: Boolean(m.isOldest),
+            isYoungest: Boolean(m.isYoungest),
+            hasScreenWork: Boolean(m.hasScreenWork),
+            hasDrama2027Jan: Boolean(m.hasDrama2027Jan),
+            dramaLead: Boolean(m.dramaLead),
+            dramaTitle: m.dramaTitle || '',
+            hasBLDrama: Boolean(m.hasBLDrama),
+            hasLeadRole: Boolean(m.hasLeadRole),
+            hasMultiWorks2026: Boolean(m.hasMultiWorks2026),
+            hasUpcomingMovie: Boolean(m.hasUpcomingMovie),
+            hasYouTubeShortDrama: Boolean(m.hasYouTubeShortDrama || m.hasBLDrama),
+            aliases: m.aliases || []
+          };
+        });
+      }
+
+      const ROSTER = buildRoster();
+
+      const COLOR_TONE_LABELS = {
+        cool: '寒色系（青、緑、紫、水色、ミントなど）',
+        warm: '暖色系（赤、黄、オレンジ、ピンク、ゴールドなど）',
+        monotone: 'モノトーン系（白、黒、グレー、シルバーなど）'
+      };
+
+      function getColorTone(member) {
+        if (!member.hasMemberColor) return null;
+        const c = (member.color || '').toLowerCase();
+        if (['青', '緑', '水色', '紫', 'ターコイズ', 'ミント'].some((k) => c.includes(k))) return 'cool';
+        if (['赤', 'ピンク', '黄', '黄色', 'オレンジ', 'イエロードロップ', 'ゴールド'].some((k) => c.includes(k))) return 'warm';
+        if (['白', 'チャコール', 'ブラウン', '黒', 'グレー', 'シルバー', 'モノトーン'].some((k) => c.includes(k))) return 'monotone';
+        return null;
+      }
+
+      function getAgeLine(member) {
+        if (member.isOldest && !member.isYoungest) return 'oldest';
+        if (member.isYoungest && !member.isOldest) return 'youngest';
+        if (member.isOldest && member.isYoungest) return 'oldest';
+        return (member.isLeader || member.isMC || member.isMainVocal || member.isCenter) ? 'oldest' : 'youngest';
+      }
+
+      const GROUP_SIZE_MAP = ROSTER.reduce((acc, m) => {
+        acc[m.group] = (acc[m.group] || 0) + 1;
+        return acc;
+      }, {});
+
+      function getBalancedWeight(member) {
+        const count = GROUP_SIZE_MAP[member.group] || 1;
+        const base = 1 / count;
+        const tierBoost = member.careerTier === '10年以上' ? 1.12 : (member.careerTier === '5年以上10年未満' ? 1.08 : 0.92);
+        return base * tierBoost;
+      }
+
+      const REVERSE_TAG_GROUPS = ['歴・人数', 'メンカラ', '担当・役割', '年齢ライン', '映像・ドラマ'];
+
+      const QUESTIONS = [
+        { id: 'career_10plus', category: '歴・人数', tag: '歴10年以上', priorityBoost: 0.35, text: 'グループ歴は10年以上ですか？', test: (m) => m.careerTier === '10年以上' },
+        { id: 'career_5to10', category: '歴・人数', tag: '5〜10年未満', priorityBoost: 0.32, text: 'グループ歴は5年以上10年未満ですか？', test: (m) => m.careerTier === '5年以上10年未満' },
+        { id: 'career_4under', category: '歴・人数', tag: '4年以下', priorityBoost: 0.25, text: 'グループ歴は4年以下ですか？', test: (m) => m.careerTier === '4年以下' },
+        { id: 'size_duo', category: '歴・人数', tag: '2人組', priorityBoost: 0.05, text: '2人組（デュオ）のグループですか？', test: (m) => m.groupSize === 2 },
+        { id: 'size_5', category: '歴・人数', tag: '5人組', priorityBoost: 0.05, text: '5人組のグループですか？', test: (m) => m.groupSize === 5 },
+        { id: 'size_6', category: '歴・人数', tag: '6人組', priorityBoost: 0.05, text: '6人組のグループですか？', test: (m) => m.groupSize === 6 },
+        { id: 'size_7', category: '歴・人数', tag: '7人組', priorityBoost: 0.05, text: '7人組のグループですか？', test: (m) => m.groupSize === 7 },
+        { id: 'size_8', category: '歴・人数', tag: '8人組', priorityBoost: 0.05, text: '8人組のグループですか？', test: (m) => m.groupSize === 8 },
+        { id: 'size_9', category: '歴・人数', tag: '9人組', priorityBoost: 0.05, text: '9人組のグループですか？', test: (m) => m.groupSize === 9 },
+
+        { id: 'has_member_color', category: 'メンカラ', tag: 'メンカラ有無', priorityBoost: 0.30, text: '公式のメンバーカラー（メンカラ）がありますか？', test: (m) => m.hasMemberColor },
+        { id: 'tone_cool', category: 'メンカラ', tag: '寒色系', priorityBoost: 0.28, text: `メンカラは${COLOR_TONE_LABELS.cool}ですか？`, test: (m) => m.hasMemberColor ? getColorTone(m) === 'cool' : false },
+        { id: 'tone_warm', category: 'メンカラ', tag: '暖色系', priorityBoost: 0.28, text: `メンカラは${COLOR_TONE_LABELS.warm}ですか？`, test: (m) => m.hasMemberColor ? getColorTone(m) === 'warm' : false },
+        { id: 'tone_mono', category: 'メンカラ', tag: 'モノトーン系', priorityBoost: 0.24, text: `メンカラは${COLOR_TONE_LABELS.monotone}ですか？`, test: (m) => m.hasMemberColor ? getColorTone(m) === 'monotone' : false },
+
+        { id: 'pos_leader', category: '担当・役割', tag: 'リーダー', priorityBoost: 0.16, text: 'リーダー（またはまとめ役）ですか？', test: (m) => m.isLeader },
+        { id: 'pos_center', category: '担当・役割', tag: 'センター', priorityBoost: 0.14, text: 'センター・象徴ポジションですか？', test: (m) => m.isCenter },
+        { id: 'pos_mc', category: '担当・役割', tag: 'MC担当', priorityBoost: 0.16, text: 'MC担当・仕切り役を務めることが多いですか？', test: (m) => m.isMC },
+        { id: 'role_vocal', category: '担当・役割', tag: '歌唱中心', priorityBoost: 0.16, text: 'メインボーカル・歌割中心ですか？', test: (m) => m.isMainVocal },
+        { id: 'role_dance', category: '担当・役割', tag: 'ダンスがメイン', priorityBoost: 0.16, text: 'ダンスがメインのメンバーですか？', test: (m) => m.isMainDancer },
+        { id: 'role_rap', category: '担当・役割', tag: 'ラップ', priorityBoost: 0.10, text: 'ラップを担当することがありますか？', test: (m) => m.isRapper },
+        { id: 'role_guitar', category: '担当・役割', tag: 'ギター', priorityBoost: 0.10, text: 'ギターを弾くメンバーですか？', test: (m) => m.isGuitar },
+        { id: 'role_costume', category: '担当・役割', tag: '衣装担当', priorityBoost: 0.08, text: '衣装プロデュース・衣装担当に関わることがありますか？', test: (m) => m.isCostumeRole },
+
+        { id: 'pos_oldest', category: '年齢ライン', tag: '年長ライン', priorityBoost: 0.12, text: '年長ラインですか？（一部デュオはどちらとも言えない）', test: (m) => m.group === 'Sakurashimeji' ? null : getAgeLine(m) === 'oldest' },
+        { id: 'pos_youngest', category: '年齢ライン', tag: '年少ライン', priorityBoost: 0.12, text: '年少ラインですか？（一部デュオはどちらとも言えない）', test: (m) => m.group === 'Sakurashimeji' ? null : getAgeLine(m) === 'youngest' },
+
+        { id: 'screen_work', category: '映像・ドラマ', tag: '映像作品経験', priorityBoost: 0.08, text: 'ドラマや映画などの映像作品に出演したことがありますか？', test: (m) => m.hasScreenWork },
+        { id: 'yt_short_drama', category: '映像・ドラマ', tag: 'YouTubeショートドラマ', priorityBoost: 0.08, text: 'YouTubeのショートドラマに出演したことがありますか？', test: (m) => m.hasYouTubeShortDrama },
+        { id: 'drama_2027_jan', category: '映像・ドラマ', tag: '2027年1月ドラマ', priorityBoost: 0.06, text: '2027年1月スタートのドラマに出演しますか？', test: (m) => m.hasDrama2027Jan },
+        { id: 'bl_drama', category: '映像・ドラマ', tag: 'BLドラマ', priorityBoost: 0.10, text: 'BLドラマに出演したことがありますか？', test: (m) => m.hasBLDrama },
+        { id: 'lead_role', category: '映像・ドラマ', tag: '主演・主役', priorityBoost: 0.10, text: 'ドラマや映画で主演・主役を張ったことがありますか？', test: (m) => m.hasLeadRole },
+        { id: 'works_2026_multi', category: '映像・ドラマ', tag: '2026年複数作品', priorityBoost: 0.08, text: '2026年にドラマや映画など複数作品に出演しましたか？', test: (m) => m.hasMultiWorks2026 },
+        { id: 'upcoming_movie', category: '映像・ドラマ', tag: '映画出演予定', priorityBoost: 0.08, text: '映画の出演が決まっている（公開予定・待機作がある）メンバーですか？', test: (m) => m.hasUpcomingMovie }
+      ];
+
+      function evalQuestion(q, member) {
+        return q.test(member);
+      }
+
+      // Group-balanced information gain to avoid 4年以下 roster bias.
+      function calcBalancedInformationGain(question, candidates, turnCount) {
+        const totalW = candidates.reduce((s, m) => s + getBalancedWeight(m), 0);
+        if (candidates.length <= 1 || totalW <= 0) return 0;
+
+        let yesW = 0, noW = 0, ambW = 0;
+        let yesC = 0, noC = 0, ambC = 0;
+
+        for (const m of candidates) {
+          const w = getBalancedWeight(m);
+          const v = evalQuestion(question, m);
+          if (v === true) { yesW += w; yesC++; }
+          else if (v === false) { noW += w; noC++; }
+          else { ambW += w; ambC++; }
+        }
+
+        const h = (p) => (p > 0 ? -p * Math.log2(p) : 0);
+        const baseH = Math.log2(totalW);
+        const expH = (yesW / totalW) * h(yesW) + (noW / totalW) * h(noW) + (ambW / totalW) * h(ambW);
+        const gain = baseH - expH;
+        const earlyFactor = turnCount < 5 ? 1.0 : 0.35;
+        const nonZero = [yesC, noC, ambC].filter((c) => c > 0).length;
+        return gain + (question.priorityBoost || 0) * earlyFactor + (nonZero >= 2 ? 0.05 : -10);
+      }
+
+      function pickNextQuestion(candidates, askedIds, turnCount) {
+        const pool = QUESTIONS.filter((q) => !askedIds.has(q.id));
+        if (!pool.length) return null;
+        let best = pool[0];
+        let bestScore = -Infinity;
+        for (const q of pool) {
+          const score = calcBalancedInformationGain(q, candidates, turnCount);
+          if (score > bestScore) { bestScore = score; best = q; }
+        }
+        return best;
+      }
+
+      function rankBestGuess(candidates) {
+        if (!candidates.length) return ROSTER[0];
+        return [...candidates].sort((a, b) => getBalancedWeight(b) - getBalancedWeight(a))[0];
+      }
+
+      // Automatic candidate filtering per answer.
+      function applyQuestionFilter(candidates, q, answerKey) {
+        const before = candidates.length;
+        let next = candidates;
+        let filterLabel = '';
+
+        if (answerKey === 'yes') {
+          if (q.id === 'tone_warm') {
+            next = candidates.filter((m) => m.hasMemberColor && getColorTone(m) === 'warm');
+            filterLabel = '暖色系以外を除外';
+          } else if (q.id === 'tone_cool') {
+            next = candidates.filter((m) => m.hasMemberColor && getColorTone(m) === 'cool');
+            filterLabel = '寒色系以外を除外';
+          } else if (q.id === 'tone_mono') {
+            next = candidates.filter((m) => m.hasMemberColor && getColorTone(m) === 'monotone');
+            filterLabel = 'モノトーン系以外を除外';
+          } else {
+            next = candidates.filter((m) => evalQuestion(q, m) === true);
+            filterLabel = `${q.tag}（はい）で絞り込み`;
+          }
+        } else if (answerKey === 'no') {
+          if (q.id === 'tone_warm') {
+            next = candidates.filter((m) => !m.hasMemberColor || getColorTone(m) !== 'warm');
+            filterLabel = '暖色系を除外';
+          } else if (q.id === 'tone_cool') {
+            next = candidates.filter((m) => !m.hasMemberColor || getColorTone(m) !== 'cool');
+            filterLabel = '寒色系を除外';
+          } else if (q.id === 'tone_mono') {
+            next = candidates.filter((m) => !m.hasMemberColor || getColorTone(m) !== 'monotone');
+            filterLabel = 'モノトーン系を除外';
+          } else {
+            next = candidates.filter((m) => evalQuestion(q, m) === false);
+            filterLabel = `${q.tag}（いいえ）で除外`;
+          }
+        } else if (answerKey === 'amb') {
+          const ambOnly = candidates.filter((m) => evalQuestion(q, m) === null);
+          if (ambOnly.length > 0) {
+            next = ambOnly;
+            filterLabel = `${q.tag}（どちらとも言えない対象）に限定`;
+          } else {
+            filterLabel = `${q.tag}（どちらとも言えない：候補維持）`;
+          }
+        } else {
+          filterLabel = `${q.tag}（わからない：候補維持）`;
+        }
+
+        if (next.length === 0) {
+          return { candidates, eliminated: 0, label: `${filterLabel}（0人になるため維持）` };
+        }
+        return { candidates: next, eliminated: Math.max(0, before - next.length), label: filterLabel };
+      }
+
+      // Natural language custom question evaluator for Reverse mode.
+      function normalizeText(str) {
+        return (str || '').toLowerCase().replace(/[！!？?。、・\s]+/g, ' ').trim();
+      }
+
+      function evalClause(clause, secret) {
+        const c = normalizeText(clause);
+        if (!c) return { state: null, note: '空の条件' };
+        const negated = /(じゃない|ではない|じゃないの|ない|なし|無しの|以外)/.test(c);
+        const flip = (s) => (s === null ? null : (s === 'yes' ? 'no' : 'yes'));
+        let rawState = null;
+        let note = '';
+
+        for (const [gName, meta] of Object.entries(GROUP_META)) {
+          const keys = [gName.toLowerCase(), ...(meta.aliases || []).map((a) => a.toLowerCase())];
+          if (keys.some((k) => c.includes(k))) {
+            rawState = secret.group === gName ? 'yes' : 'no';
+            note = `グループ判定（${gName}）`;
+            break;
+          }
+        }
+
+        if (rawState === null && /(メンカラ|メンバーカラー)/.test(c)) {
+          rawState = /(ない|なし|無い|無し)/.test(c) && !/あり/.test(c) ? !secret.hasMemberColor : secret.hasMemberColor;
+          return { state: rawState ? 'yes' : 'no', note: 'メンカラ有無判定' };
+        }
+
+        if (rawState === null && /(10年以上|歴10)/.test(c)) { rawState = secret.careerTier === '10年以上' ? 'yes' : 'no'; note = '歴10年以上判定'; }
+        else if (rawState === null && /(5年以上|5〜10|10年未満)/.test(c)) { rawState = secret.careerTier === '5年以上10年未満' ? 'yes' : 'no'; note = '歴5年以上10年未満判定'; }
+        else if (rawState === null && /(4年以下|新人|若手グループ)/.test(c)) { rawState = secret.careerTier === '4年以下' ? 'yes' : 'no'; note = '歴4年以下判定'; }
+        else if (rawState === null && /(寒色系|寒色|ミント)/.test(c)) { rawState = secret.hasMemberColor && getColorTone(secret) === 'cool' ? 'yes' : 'no'; note = COLOR_TONE_LABELS.cool; }
+        else if (rawState === null && /(暖色系|暖色|ゴールド)/.test(c)) { rawState = secret.hasMemberColor && getColorTone(secret) === 'warm' ? 'yes' : 'no'; note = COLOR_TONE_LABELS.warm; }
+        else if (rawState === null && /(モノトーン系|モノトーン|白黒|グレー|シルバー)/.test(c)) { rawState = secret.hasMemberColor && getColorTone(secret) === 'monotone' ? 'yes' : 'no'; note = COLOR_TONE_LABELS.monotone; }
+        else if (rawState === null && /(youtube.*ショート|ショートドラマ|ytドラマ)/.test(c)) { rawState = secret.hasYouTubeShortDrama ? 'yes' : 'no'; note = 'YouTubeショートドラマ判定'; }
+        else if (rawState === null && /(ノイジールームメイト|2027年1月|1月ドラマ|山本龍人)/.test(c)) { rawState = secret.hasDrama2027Jan ? 'yes' : 'no'; note = '2027年1月ドラマ判定'; }
+        else if (rawState === null && /(映画.*決ま|映画.*予定|公開予定|出演予定)/.test(c)) { rawState = secret.hasUpcomingMovie ? 'yes' : 'no'; note = '映画出演予定判定'; }
+        else if (rawState === null && /(映像作品|ドラマ.*映画|映画.*ドラマ|出演.*ある)/.test(c)) { rawState = secret.hasScreenWork ? 'yes' : 'no'; note = '映像作品出演経験判定'; }
+        else if (rawState === null && /(blドラマ|bl)/.test(c)) { rawState = secret.hasBLDrama ? 'yes' : 'no'; note = 'BLドラマ出演歴判定'; }
+        else if (rawState === null && /(主役|主演|w主演)/.test(c)) { rawState = (secret.hasLeadRole || secret.dramaLead) ? 'yes' : 'no'; note = '主演・主役経験判定'; }
+        else if (rawState === null && /(2026.*複数|複数作品)/.test(c)) { rawState = secret.hasMultiWorks2026 ? 'yes' : 'no'; note = '2026年複数作品判定'; }
+        else if (rawState === null && /(2人組|デュオ)/.test(c)) { rawState = secret.groupSize === 2 ? 'yes' : 'no'; note = '2人組判定'; }
+        else if (rawState === null && /5人組/.test(c)) { rawState = secret.groupSize === 5 ? 'yes' : 'no'; note = '5人組判定'; }
+        else if (rawState === null && /6人組/.test(c)) { rawState = secret.groupSize === 6 ? 'yes' : 'no'; note = '6人組判定'; }
+        else if (rawState === null && /7人組/.test(c)) { rawState = secret.groupSize === 7 ? 'yes' : 'no'; note = '7人組判定'; }
+        else if (rawState === null && /8人組/.test(c)) { rawState = secret.groupSize === 8 ? 'yes' : 'no'; note = '8人組判定'; }
+        else if (rawState === null && /9人組/.test(c)) { rawState = secret.groupSize === 9 ? 'yes' : 'no'; note = '9人組判定'; }
+        else if (rawState === null && /(衣装担当|衣装プロデュース|衣装)/.test(c)) { rawState = secret.isCostumeRole ? 'yes' : 'no'; note = '衣装担当判定'; }
+        else if (rawState === null && /(ラップ|ラッパー)/.test(c)) { rawState = secret.isRapper ? 'yes' : 'no'; note = 'ラップ担当判定'; }
+        else if (rawState === null && /(ダンスがメイン|ダンスメイン|メインダンサー|ダンサー)/.test(c)) { rawState = secret.isMainDancer ? 'yes' : 'no'; note = 'ダンスメイン判定'; }
+        else if (rawState === null && /(ギター|ギタリスト)/.test(c)) { rawState = secret.isGuitar ? 'yes' : 'no'; note = 'ギター担当判定'; }
+        else if (rawState === null && /(ボーカル|歌割|歌唱)/.test(c)) { rawState = secret.isMainVocal ? 'yes' : 'no'; note = '歌唱中心判定'; }
+        else if (rawState === null && /(リーダー|まとめ役)/.test(c)) { rawState = secret.isLeader ? 'yes' : 'no'; note = 'リーダー判定'; }
+        else if (rawState === null && /(センター)/.test(c)) { rawState = secret.isCenter ? 'yes' : 'no'; note = 'センター判定'; }
+        else if (rawState === null && /(mc|仕切り)/.test(c)) { rawState = secret.isMC ? 'yes' : 'no'; note = 'MC判定'; }
+        else if (rawState === null && /(年長|最年長)/.test(c)) {
+          if (secret.group === 'Sakurashimeji') return { state: null, note: 'Sakurashimejiは年長/年少ラインがどちらとも言えない扱い' };
+          rawState = getAgeLine(secret) === 'oldest' ? 'yes' : 'no';
+          note = '年長ライン判定';
+        } else if (rawState === null && /(年少|最年少|末っ子)/.test(c)) {
+          if (secret.group === 'Sakurashimeji') return { state: null, note: 'Sakurashimejiは年長/年少ラインがどちらとも言えない扱い' };
+          rawState = getAgeLine(secret) === 'youngest' ? 'yes' : 'no';
+          note = '年少ライン判定';
+        }
+
+        if (rawState === null) return { state: null, note: '条件を特定できないため、どちらとも言えない' };
+        return { state: negated ? flip(rawState) : rawState, note };
+      }
+
+      function evaluateReverseCustom(query, secret) {
+        const q = normalizeText(query);
+        if (!q) return { label: 'どちらとも言えない', note: '質問を入力してください' };
+        if (/\s(or|または)\s/.test(q)) {
+          const res = q.split(/\s(?:or|または)\s/).map((p) => evalClause(p, secret));
+          if (res.some((r) => r.state === 'yes')) return { label: 'はい', note: 'OR条件を満たします' };
+          if (res.every((r) => r.state === 'no')) return { label: 'いいえ', note: 'OR条件を満たしません' };
+          return { label: 'どちらとも言えない', note: res.map((r) => r.note).join(' / ') };
+        }
+        if (/\s(and|かつ)\s/.test(q)) {
+          const res = q.split(/\s(?:and|かつ)\s/).map((p) => evalClause(p, secret));
+          if (res.some((r) => r.state === 'no')) return { label: 'いいえ', note: 'AND条件を満たしません' };
+          if (res.every((r) => r.state === 'yes')) return { label: 'はい', note: 'AND条件を満たします' };
+          return { label: 'どちらとも言えない', note: res.map((r) => r.note).join(' / ') };
+        }
+        const single = evalClause(q, secret);
+        if (single.state === 'yes') return { label: 'はい', note: single.note };
+        if (single.state === 'no') return { label: 'いいえ', note: single.note };
+        return { label: 'どちらとも言えない', note: single.note };
+      }
+
+      // Application state & persistence.
+      const RECORD_KEY = 'ebidan_akinator_record_v3';
+      function loadRecord() {
+        try {
+          const parsed = JSON.parse(storage.get(RECORD_KEY) || '{}');
+          return { played: Number(parsed.played) || 0, won: Number(parsed.won) || 0, surrendered: Number(parsed.surrendered) || 0 };
+        } catch (_) {
+          return { played: 0, won: 0, surrendered: 0 };
+        }
+      }
+      function saveRecord(rec) { storage.set(RECORD_KEY, JSON.stringify(rec)); }
+
+      const state = {
+        mode: 'ai',
+        modalPurpose: 'reverse-guess',
+        record: loadRecord(),
+        ai: {
+          candidates: [...ROSTER], askedIds: new Set(), history: [], filterLogs: [], snapshots: [],
+          currentQ: null, guessMember: null, finished: false, won: false, surrendered: false,
+          taughtMember: null, revealSpoiler: false, modalOpen: false, searchQuery: '', pickedMemberId: null
+        },
+        reverse: {
+          secret: ROSTER[Math.floor(Math.random() * ROSTER.length)],
+          candidates: [...ROSTER], askedIds: new Set(), askedAnswers: new Map(), activeTag: 'すべて',
+          history: [], filterLogs: [], customQuery: '', customVerdict: null, finished: false, won: false,
+          revealSpoiler: false, modalOpen: false, showAllInModal: false, searchQuery: '', pickedMemberId: null
+        }
+      };
+
+      const QUICK_CHIPS = [
+        '歴10年以上？', '寒色系？', '暖色系？', 'モノトーン系？', 'MC担当？',
+        'YouTubeショートドラマ出た？', 'メンカラない？', '衣装担当？', 'ラップ担当？',
+        'ダンスがメイン？', '映像作品出た？', '映画出演決まってる？', 'BLドラマ出た？',
+        '主役・主演した？', '2026年複数作品？', '8人組？', '9人組？', '年長ライン？', '年少ライン？'
+      ];
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function getGroupCounts(candidates) {
+        return GROUP_NAMES.map((g) => [g, candidates.filter((m) => m.group === g).length]).filter(([, c]) => c > 0);
+      }
+
+      function resetAI() {
+        state.ai = {
+          candidates: [...ROSTER], askedIds: new Set(), history: [], filterLogs: [], snapshots: [],
+          currentQ: null, guessMember: null, finished: false, won: false, surrendered: false,
+          taughtMember: null, revealSpoiler: false, modalOpen: false, searchQuery: '', pickedMemberId: null
+        };
+        state.ai.currentQ = pickNextQuestion(state.ai.candidates, state.ai.askedIds, 0);
+        render();
+      }
+
+      function resetReverse() {
+        state.reverse = {
+          secret: ROSTER[Math.floor(Math.random() * ROSTER.length)],
+          candidates: [...ROSTER], askedIds: new Set(), askedAnswers: new Map(), activeTag: 'すべて',
+          history: [], filterLogs: [], customQuery: '', customVerdict: null, finished: false, won: false,
+          revealSpoiler: false, modalOpen: false, showAllInModal: false, searchQuery: '', pickedMemberId: null
+        };
+        render();
+      }
+
+      function pushAISnapshot(ai) {
+        ai.snapshots.push({
+          candidates: [...ai.candidates], askedIds: new Set(ai.askedIds),
+          history: ai.history.map((h) => ({ ...h })), filterLogs: [...ai.filterLogs],
+          currentQ: ai.currentQ, guessMember: ai.guessMember
+        });
+      }
+
+      function answerAI(answerKey) {
+        const ai = state.ai;
+        if (ai.finished) return;
+        pushAISnapshot(ai);
+
+        if (ai.guessMember) {
+          if (answerKey === 'yes') {
+            ai.finished = true; ai.won = true;
+            state.record.played += 1; state.record.won += 1; saveRecord(state.record);
+            render(); return;
+          }
+          ai.candidates = ai.candidates.filter((m) => m.id !== ai.guessMember.id);
+          ai.filterLogs.unshift(`${ai.guessMember.name}を除外`);
+          ai.history.push({ question: `もしかして「${ai.guessMember.name}」ですか？`, answer: 'ちがう' });
+          ai.guessMember = null;
+          if (!ai.candidates.length) { ai.candidates = [...ROSTER]; showToast('候補が尽きたため全メンバーから再探索します'); }
+          ai.currentQ = pickNextQuestion(ai.candidates, ai.askedIds, ai.history.length);
+          render(); return;
+        }
+
+        const q = ai.currentQ;
+        if (!q) return;
+        ai.askedIds.add(q.id);
+        const labelMap = { yes: 'はい', no: 'いいえ', amb: 'どちらとも言えない', unknown: 'わからない' };
+        ai.history.push({ question: q.text, answer: labelMap[answerKey] || 'わからない' });
+
+        const res = applyQuestionFilter(ai.candidates, q, answerKey);
+        ai.candidates = res.candidates;
+        ai.filterLogs.unshift(res.eliminated > 0 ? `${res.label}（-${res.eliminated}人）` : res.label);
+
+        if (ai.candidates.length === 1 || ai.history.length >= 16) {
+          ai.guessMember = rankBestGuess(ai.candidates);
+        } else {
+          ai.currentQ = pickNextQuestion(ai.candidates, ai.askedIds, ai.history.length);
+          if (!ai.currentQ) ai.guessMember = rankBestGuess(ai.candidates);
+        }
+        render();
+      }
+
+      function undoAI() {
+        const ai = state.ai;
+        if (!ai.snapshots.length) return;
+        const snap = ai.snapshots.pop();
+        Object.assign(ai, snap, { finished: false, won: false, surrendered: false, taughtMember: null });
+        render();
+        showToast('1手戻しました');
+      }
+
+      function askReverseQuestion(q) {
+        const rev = state.reverse;
+        if (rev.finished) return;
+        const raw = evalQuestion(q, rev.secret);
+        const key = raw === null ? 'amb' : (raw ? 'yes' : 'no');
+        const label = raw === null ? 'どちらとも言えない' : (raw ? 'はい' : 'いいえ');
+
+        rev.askedIds.add(q.id);
+        rev.askedAnswers.set(q.id, label);
+        rev.history.unshift({ question: q.text, answer: label });
+
+        const res = applyQuestionFilter(rev.candidates, q, key);
+        rev.candidates = res.candidates;
+        rev.filterLogs.unshift(res.eliminated > 0 ? `${res.label}（-${res.eliminated}人）` : res.label);
+        render();
+      }
+
+      function runReverseCustom() {
+        const rev = state.reverse;
+        const verdict = evaluateReverseCustom(rev.customQuery, rev.secret);
+        rev.customVerdict = verdict;
+        if (rev.customQuery.trim()) {
+          rev.history.unshift({ question: `[独自] ${rev.customQuery.trim()}`, answer: verdict.label });
+          const qNorm = normalizeText(rev.customQuery);
+          let matchedQ = null;
+          if (/暖色系/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'tone_warm');
+          else if (/寒色系/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'tone_cool');
+          else if (/モノトーン系/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'tone_mono');
+          else if (/歴10年以上/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'career_10plus');
+          else if (/5年以上10年未満/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'career_5to10');
+          else if (/4年以下/.test(qNorm)) matchedQ = QUESTIONS.find((x) => x.id === 'career_4under');
+
+          if (matchedQ && verdict.label !== 'どちらとも言えない') {
+            const res = applyQuestionFilter(rev.candidates, matchedQ, verdict.label === 'はい' ? 'yes' : 'no');
+            rev.candidates = res.candidates;
+            rev.filterLogs.unshift(res.eliminated > 0 ? `${res.label}（-${res.eliminated}人）` : res.label);
+          }
+        }
+        render();
+      }
+
+      // Searchable modal for Reverse guess & AI surrender.
+      function openModal(purpose) {
+        state.modalPurpose = purpose;
+        const isSurrender = purpose === 'ai-surrender';
+        const activeState = isSurrender ? state.ai : state.reverse;
+        activeState.modalOpen = true;
+
+        document.getElementById('modal-title').textContent = isSurrender ? '降参です！正解のメンバーを教えてください' : 'メンバーを推測する';
+        document.getElementById('btn-confirm-guess').textContent = isSurrender ? 'このメンバーを教える' : 'このメンバーで推測する';
+
+        const poolBtn = document.getElementById('btn-toggle-modal-pool');
+        if (!isSurrender) {
+          poolBtn.style.display = 'inline-block';
+          poolBtn.textContent = state.reverse.showAllInModal ? `絞り込み中のみ（${state.reverse.candidates.length}人）` : '全員表示（67人）';
+        } else {
+          poolBtn.style.display = 'none';
+        }
+
+        document.getElementById('guess-modal').classList.add('open');
+        const input = document.getElementById('modal-search-input');
+        input.value = activeState.searchQuery;
+        renderModalList();
+        requestAnimationFrame(() => input.focus());
+      }
+
+      function closeGuessModal() {
+        state.ai.modalOpen = false;
+        state.reverse.modalOpen = false;
+        document.getElementById('guess-modal').classList.remove('open');
+      }
+
+      function toKanaNorm(s) {
+        return (s || '').toLowerCase().replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      }
+
+      function renderModalList() {
+        const isSurrender = state.modalPurpose === 'ai-surrender';
+        const activeState = isSurrender ? state.ai : state.reverse;
+        const q = toKanaNorm(activeState.searchQuery.trim());
+        const listEl = document.getElementById('modal-list');
+        const basePool = isSurrender || state.reverse.showAllInModal ? ROSTER : state.reverse.candidates;
+
+        const matches = basePool.filter((m) => {
+          if (!q) return true;
+          const gAliases = (GROUP_META[m.group]?.aliases || []).join(' ');
+          return toKanaNorm(`${m.name} ${m.group} ${gAliases} ${m.careerTier} ${m.color} ${(m.aliases || []).join(' ')}`).includes(q);
+        });
+
+        listEl.innerHTML = matches.map((m) => {
+          const selected = activeState.pickedMemberId === m.id;
+          const colorText = m.hasMemberColor && m.color ? `メンカラ: ${m.color}` : '公式メンカラなし';
+          return `
+            <div class="pick-row ${selected ? 'selected' : ''}" data-id="${m.id}">
+              <div>
+                <div class="cand-name">${escapeHtml(m.name)}</div>
+                <div class="cand-sub">${escapeHtml(m.group)} / ${escapeHtml(m.careerTier)} / ${escapeHtml(colorText)}</div>
+              </div>
+              <button class="btn" type="button" data-pick="${m.id}">${selected ? '選択中' : '選ぶ'}</button>
+            </div>
+          `;
+        }).join('') || '<div class="cand-sub">一致するメンバーが見つかりません。</div>';
+
+        const picked = ROSTER.find((m) => m.id === activeState.pickedMemberId);
+        const labelEl = document.getElementById('modal-picked-label');
+        const confirmBtn = document.getElementById('btn-confirm-guess');
+        if (picked) {
+          labelEl.textContent = `選択中: ${picked.name}（${picked.group}）`;
+          confirmBtn.disabled = false;
+        } else {
+          labelEl.textContent = 'メンバーを選択してください';
+          confirmBtn.disabled = true;
+        }
+      }
+
+      function confirmModalAction() {
+        const isSurrender = state.modalPurpose === 'ai-surrender';
+        if (isSurrender) {
+          const ai = state.ai;
+          const picked = ROSTER.find((m) => m.id === ai.pickedMemberId);
+          if (!picked) return;
+          closeGuessModal();
+          ai.finished = true; ai.won = false; ai.surrendered = true; ai.taughtMember = picked; ai.revealSpoiler = true;
+          ai.history.push({ question: 'AIが降参しました', answer: `正解: ${picked.name}` });
+          state.record.played += 1; state.record.surrendered += 1; saveRecord(state.record);
+          render();
+          showToast(`「${picked.name}」をAIに教えました！`);
+          return;
+        }
+        const rev = state.reverse;
+        const picked = ROSTER.find((m) => m.id === rev.pickedMemberId);
+        if (!picked) return;
+        closeGuessModal();
+        rev.finished = true; rev.won = picked.id === rev.secret.id;
+        state.record.played += 1;
+        if (rev.won) state.record.won += 1;
+        saveRecord(state.record);
+        render();
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderStats() {
+        const isAI = state.mode === 'ai';
+        const cands = isAI ? state.ai.candidates : state.reverse.candidates;
+        document.getElementById('stat-remain').textContent = `${cands.length}人`;
+        document.getElementById('stat-qcount').textContent = `${isAI ? state.ai.history.length : state.reverse.history.length}問`;
+        document.getElementById('stat-record').textContent = `${state.record.won} / ${state.record.played}`;
+        document.getElementById('reverse-sticky-status').textContent =
+          `逆アキネーター：残り候補 ${state.reverse.candidates.length}人（推測モーダルに反映中）`;
+      }
+
+      function renderFilterSection(candidates, filterLogs, revealSpoiler, toggleId) {
+        const breakdown = getGroupCounts(candidates);
+        const logsHtml = filterLogs.length ? `
+          <div class="filter-log">${filterLogs.slice(0, 5).map((l) => `<span class="filter-pill">${escapeHtml(l)}</span>`).join('')}</div>
+        ` : '';
+        const breakdownHtml = revealSpoiler ? `
+          <div class="group-breakdown">${breakdown.map(([g, c]) => `<span class="group-pill">${escapeHtml(g)}: ${c}</span>`).join('')}</div>
+        ` : '';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>現在の候補（${candidates.length}人 / ${breakdown.length}グループ）</strong>
+            <button id="${toggleId}" class="btn" type="button">${revealSpoiler ? 'グループ内訳を隠す' : 'グループ内訳を表示'}</button>
+          </div>
+          ${breakdownHtml}${logsHtml}
+        `;
+      }
+
+      function renderAIView(main) {
+        const ai = state.ai;
+        const topCands = [...ai.candidates].sort((a, b) => getBalancedWeight(b) - getBalancedWeight(a)).slice(0, 8);
+        const isUrgentSurrender = ai.history.length >= 10 || ai.candidates.length <= 2;
+
+        let bodyHtml = '';
+        if (ai.finished) {
+          if (ai.surrendered && ai.taughtMember) {
+            const t = ai.taughtMember;
+            bodyHtml = `
+              <div class="card">
+                <div class="badge-row"><span class="badge amber">AI降参</span><span class="badge purple">${escapeHtml(t.careerTier)}</span></div>
+                <div class="question-text">降参です！正解は「${escapeHtml(t.name)}」でしたね！</div>
+                <div class="cand-sub">グループ: ${escapeHtml(t.group)} / 学習記録に保存しました</div>
+                <div class="toolbar">
+                  <div class="toolbar-left"><span class="cand-sub">通算降参: ${state.record.surrendered}回</span></div>
+                  <div class="toolbar-right"><button id="btn-restart-ai" class="btn primary" type="button">再戦する (R)</button></div>
+                </div>
+              </div>
+            `;
+          } else {
+            const target = ai.guessMember || rankBestGuess(ai.candidates);
+            bodyHtml = `
+              <div class="card">
+                <div class="badge-row"><span class="badge green">${ai.won ? '正解！' : '終了'}</span><span class="badge purple">${escapeHtml(target.careerTier)}</span></div>
+                <div class="question-text">${ai.won ? `「${escapeHtml(target.name)}」で正解しました！` : `今回の推測：${escapeHtml(target.name)}`}</div>
+                <div class="cand-sub">グループ: ${escapeHtml(ai.revealSpoiler ? target.group : '非表示（ネタバレ防止）')}</div>
+                <div class="toolbar">
+                  <div class="toolbar-left"><button id="btn-toggle-spoiler" class="btn" type="button">${ai.revealSpoiler ? 'グループ名を隠す' : 'グループ名を表示'}</button></div>
+                  <div class="toolbar-right"><button id="btn-restart-ai" class="btn primary" type="button">もう一度遊ぶ</button></div>
+                </div>
+              </div>
+            `;
+          }
+        } else if (ai.guessMember) {
+          const g = ai.guessMember;
+          bodyHtml = `
+            <div class="card">
+              <div class="badge-row"><span class="badge amber">最終推測</span><span class="badge purple">${escapeHtml(g.careerTier)}</span></div>
+              <div class="question-text">もしかして「${escapeHtml(g.name)}」ですか？</div>
+              <div class="cand-sub">グループ: ${escapeHtml(ai.revealSpoiler ? g.group : '非表示（ネタバレ防止）')}</div>
+              <div class="ans-grid" style="margin-top:12px;">
+                <button class="btn primary" data-ai-ans="yes" type="button">当たり！ (1)</button>
+                <button class="btn danger" data-ai-ans="no" type="button">ちがう（続ける） (2)</button>
+                <button class="btn surrender ${isUrgentSurrender ? 'urgent' : ''}" data-ai-surrender="1" type="button">降参です（答えを教える）</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const q = ai.currentQ;
+          bodyHtml = `
+            <div class="card">
+              <div class="badge-row"><span class="badge">${escapeHtml(q.category)}</span><span class="badge purple">${escapeHtml(q.tag)}</span><span class="badge green">グループ均衡スコア</span></div>
+              <div class="question-text">${escapeHtml(q.text)}</div>
+              <div class="ans-grid">
+                <button class="btn primary" data-ai-ans="yes" type="button">はい (1)</button>
+                <button class="btn" data-ai-ans="no" type="button">いいえ (2)</button>
+                <button class="btn" data-ai-ans="amb" type="button">どちらとも言えない (3)</button>
+                <button class="btn" data-ai-ans="unknown" type="button">わからない (4)</button>
+                <button class="btn accent" data-ai-guess-now="1" type="button">今すぐ推測 (5)</button>
+              </div>
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <button id="btn-undo-ai" class="btn" type="button" ${ai.snapshots.length ? '' : 'disabled'}>1手戻す</button>
+                  <button class="btn surrender ${isUrgentSurrender ? 'urgent' : ''}" data-ai-surrender="1" type="button">降参です（答えを教える）</button>
+                </div>
+                <div class="toolbar-right"><button id="btn-restart-ai" class="btn" type="button">最初から (R)</button></div>
+              </div>
+            </div>
+          `;
+        }
+
+        const candHtml = `
+          <div class="card">
+            ${renderFilterSection(ai.candidates, ai.filterLogs, ai.revealSpoiler, 'btn-toggle-spoiler-list')}
+            <div class="cand-grid">
+              ${topCands.map((m) => `
+                <div class="cand">
+                  <div class="cand-name">${escapeHtml(m.name)}</div>
+                  <div class="cand-sub">${escapeHtml(ai.revealSpoiler ? m.group : 'グループ非表示')} / ${escapeHtml(m.careerTier)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const histHtml = ai.history.length ? `
+          <div class="card">
+            <strong>質問履歴</strong>
+            <div class="history">${ai.history.map((h) => `<div class="hist-item"><span>${escapeHtml(h.question)}</span><span class="tag-ans">${escapeHtml(h.answer)}</span></div>`).join('')}</div>
+          </div>
+        ` : '';
+
+        main.innerHTML = bodyHtml + candHtml + histHtml;
+      }
+
+      function renderAnswerPill(ansLabel) {
+        if (!ansLabel) return '<span class="ans-pill">未回答</span>';
+        const cls = ansLabel === 'はい' ? 'yes' : (ansLabel === 'いいえ' ? 'no' : 'amb');
+        return `<span class="ans-pill ${cls}">${escapeHtml(ansLabel)}</span>`;
+      }
+
+      function renderReverseView(main) {
+        const rev = state.reverse;
+        const secret = rev.secret;
+        const verdictHtml = rev.customVerdict ? `
+          <div class="verdict">
+            <div class="verdict-label">判定: ${escapeHtml(rev.customVerdict.label)}</div>
+            <div class="verdict-note">${escapeHtml(rev.customVerdict.note)}</div>
+          </div>
+        ` : '';
+
+        const finishBanner = rev.finished ? `
+          <div class="card">
+            <div class="badge-row"><span class="badge green">${rev.won ? '正解おめでとう！' : '残念！'}</span><span class="badge purple">${escapeHtml(secret.careerTier)}</span></div>
+            <div class="question-text">AIが考えていたのは「${escapeHtml(secret.name)}」でした！</div>
+            <div class="cand-sub">グループ: ${escapeHtml(rev.revealSpoiler ? secret.group : '非表示（ネタバレ防止）')}</div>
+            <div class="toolbar">
+              <button id="btn-toggle-rev-spoiler" class="btn" type="button">${rev.revealSpoiler ? 'グループ名を隠す' : 'グループ名を表示'}</button>
+              <button id="btn-restart-reverse" class="btn primary" type="button">次の問題へ (R)</button>
+            </div>
+          </div>
+        ` : '';
+
+        const customBox = `
+          <div class="custom-box">
+            <strong style="font-size:0.92rem;">オリジナル質問（否定・AND/OR・色系統・ドラマ・歴対応）</strong>
+            <div class="custom-row" style="margin-top:8px;">
+              <input id="custom-q-input" class="input" type="text" value="${escapeHtml(rev.customQuery)}" placeholder="例: BLドラマ出た？ / 暖色系？ / 歴10年以上 or 5年以上10年未満？" />
+              <button id="btn-run-custom" class="btn accent" type="button">質問する</button>
+            </div>
+            <div class="chips">${QUICK_CHIPS.map((c) => `<button class="chip" type="button" data-chip="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
+            ${verdictHtml}
+          </div>
+        `;
+
+        const filterCard = `<div class="card">${renderFilterSection(rev.candidates, rev.filterLogs, rev.revealSpoiler, 'btn-toggle-rev-filter-spoiler')}</div>`;
+
+        const tabs = ['すべて', ...REVERSE_TAG_GROUPS];
+        const groupsToRender = rev.activeTag === 'すべて' ? REVERSE_TAG_GROUPS : [rev.activeTag];
+
+        const groupedHtml = groupsToRender.map((grp) => {
+          const items = QUESTIONS.filter((q) => q.category === grp);
+          return `
+            <div class="q-group-title"><span class="badge">${escapeHtml(grp)}</span><span>${items.length}問</span></div>
+            <div class="q-list">
+              ${items.map((q) => `
+                <button class="q-item" type="button" data-rev-q="${escapeHtml(q.id)}">
+                  <div class="q-item-top"><span class="q-item-cat">${escapeHtml(q.tag)}</span>${renderAnswerPill(rev.askedAnswers.get(q.id))}</div>
+                  <div class="q-item-main"><span class="q-item-txt">${escapeHtml(q.text)}</span></div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+
+        const qList = `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>タグ別質問一覧（押すと横に回答＋候補自動絞り込み）</strong>
+              <button id="btn-restart-reverse-top" class="btn" type="button">お題変更 (R)</button>
+            </div>
+            <div class="tag-tabs" role="tablist" aria-label="質問タグフィルタ">
+              ${tabs.map((t) => `<button class="tag-tab ${rev.activeTag === t ? 'active' : ''}" type="button" data-rev-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}
+            </div>
+            ${groupedHtml}
+          </div>
+        `;
+
+        const histHtml = rev.history.length ? `
+          <div class="card">
+            <strong>回答履歴</strong>
+            <div class="history">${rev.history.map((h) => `<div class="hist-item"><span>${escapeHtml(h.question)}</span><span class="tag-ans">${escapeHtml(h.answer)}</span></div>`).join('')}</div>
+          </div>
+        ` : '';
+
+        main.innerHTML = finishBanner + customBox + filterCard + qList + histHtml;
+      }
+
+      function render() {
+        renderStats();
+        document.getElementById('tab-ai').classList.toggle('active', state.mode === 'ai');
+        document.getElementById('tab-reverse').classList.toggle('active', state.mode === 'reverse');
+        document.getElementById('reverse-sticky-bar').style.display = state.mode === 'reverse' ? 'block' : 'none';
+        const main = document.getElementById('main-view');
+        if (state.mode === 'ai') renderAIView(main);
+        else renderReverseView(main);
+      }
+
+      document.getElementById('tab-ai').addEventListener('click', () => { state.mode = 'ai'; render(); });
+      document.getElementById('tab-reverse').addEventListener('click', () => { state.mode = 'reverse'; render(); });
+      document.getElementById('btn-open-guess').addEventListener('click', () => openModal('reverse-guess'));
+      document.getElementById('btn-close-modal').addEventListener('click', closeGuessModal);
+      document.getElementById('guess-modal').addEventListener('click', (e) => { if (e.target.id === 'guess-modal') closeGuessModal(); });
+
+      const searchInput = document.getElementById('modal-search-input');
+      searchInput.addEventListener('input', (e) => {
+        const activeState = state.modalPurpose === 'ai-surrender' ? state.ai : state.reverse;
+        activeState.searchQuery = e.target.value;
+        renderModalList();
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        const activeState = state.modalPurpose === 'ai-surrender' ? state.ai : state.reverse;
+        activeState.searchQuery = '';
+        searchInput.value = '';
+        renderModalList();
+        searchInput.focus();
+      });
+
+      document.getElementById('btn-toggle-modal-pool').addEventListener('click', () => {
+        state.reverse.showAllInModal = !state.reverse.showAllInModal;
+        const poolBtn = document.getElementById('btn-toggle-modal-pool');
+        poolBtn.textContent = state.reverse.showAllInModal ? `絞り込み中のみ（${state.reverse.candidates.length}人）` : '全員表示（67人）';
+        renderModalList();
+      });
+
+      document.getElementById('modal-list').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-id]');
+        if (!row) return;
+        const activeState = state.modalPurpose === 'ai-surrender' ? state.ai : state.reverse;
+        activeState.pickedMemberId = Number(row.getAttribute('data-id'));
+        renderModalList();
+      });
+
+      document.getElementById('btn-confirm-guess').addEventListener('click', confirmModalAction);
+
+      document.getElementById('main-view').addEventListener('click', (e) => {
+        if (e.target.closest('[data-ai-surrender]')) { openModal('ai-surrender'); return; }
+        const ansBtn = e.target.closest('[data-ai-ans]');
+        if (ansBtn) return answerAI(ansBtn.getAttribute('data-ai-ans'));
+        if (e.target.closest('[data-ai-guess-now]')) {
+          pushAISnapshot(state.ai);
+          state.ai.guessMember = rankBestGuess(state.ai.candidates);
+          render();
+          return;
+        }
+        if (e.target.id === 'btn-undo-ai') return undoAI();
+        if (e.target.id === 'btn-restart-ai') return resetAI();
+        if (e.target.id === 'btn-restart-reverse' || e.target.id === 'btn-restart-reverse-top') return resetReverse();
+        if (e.target.id === 'btn-toggle-spoiler' || e.target.id === 'btn-toggle-spoiler-list') { state.ai.revealSpoiler = !state.ai.revealSpoiler; render(); return; }
+        if (e.target.id === 'btn-toggle-rev-spoiler' || e.target.id === 'btn-toggle-rev-filter-spoiler') { state.reverse.revealSpoiler = !state.reverse.revealSpoiler; render(); return; }
+        const tagBtn = e.target.closest('[data-rev-tag]');
+        if (tagBtn) { state.reverse.activeTag = tagBtn.getAttribute('data-rev-tag'); render(); return; }
+        const chip = e.target.closest('[data-chip]');
+        if (chip) { state.reverse.customQuery = chip.getAttribute('data-chip'); runReverseCustom(); return; }
+        if (e.target.id === 'btn-run-custom') {
+          const inp = document.getElementById('custom-q-input');
+          state.reverse.customQuery = inp ? inp.value : state.reverse.customQuery;
+          runReverseCustom();
+          return;
+        }
+        const revQBtn = e.target.closest('[data-rev-q]');
+        if (revQBtn) {
+          const q = QUESTIONS.find((item) => item.id === revQBtn.getAttribute('data-rev-q'));
+          if (q) askReverseQuestion(q);
+        }
+      });
+
+      document.getElementById('main-view').addEventListener('input', (e) => {
+        if (e.target.id === 'custom-q-input') state.reverse.customQuery = e.target.value;
+      });
+
+      document.getElementById('main-view').addEventListener('keydown', (e) => {
+        if (e.target.id === 'custom-q-input' && e.key === 'Enter') { e.preventDefault(); runReverseCustom(); }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const isModalOpen = state.ai.modalOpen || state.reverse.modalOpen;
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+          if (e.key === 'Escape' && isModalOpen) closeGuessModal();
+          return;
+        }
+        if (e.key === 'Escape' && isModalOpen) { closeGuessModal(); return; }
+        const k = e.key.toLowerCase();
+        if (k === 'r') { if (state.mode === 'ai') resetAI(); else resetReverse(); return; }
+        if (state.mode === 'ai' && !state.ai.finished) {
+          if (state.ai.guessMember) {
+            if (k === '1') answerAI('yes');
+            if (k === '2') answerAI('no');
+          } else {
+            if (k === '1') answerAI('yes');
+            if (k === '2') answerAI('no');
+            if (k === '3') answerAI('amb');
+            if (k === '4') answerAI('unknown');
+            if (k === '5') { pushAISnapshot(state.ai); state.ai.guessMember = rankBestGuess(state.ai.candidates); render(); }
+          }
+        }
+      });
+
+      state.ai.currentQ = pickNextQuestion(state.ai.candidates, state.ai.askedIds, 0);
+      render();
+    })();
+  </script>
+</body>
+</html>
